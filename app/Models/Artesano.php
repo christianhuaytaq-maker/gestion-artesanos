@@ -21,6 +21,7 @@ class Artesano extends Model
         'especialidad',
     ];
 
+    // Relación: Un artesano tiene muchos productos (1:N)
     public function productos()
     {
         return $this->hasMany(Producto::class, 'artesano_id');

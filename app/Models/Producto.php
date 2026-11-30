@@ -17,13 +17,20 @@ class Producto extends Model
         'nombre',
         'descripcion',
         'precio',
-        'stock',        // <-- Agregado
         'categoria',
-        'imagen',       // <-- Agregado
+        'stock',
+        'imagen',
     ];
 
+    // Relación: Un producto pertenece a un artesano
     public function artesano()
     {
         return $this->belongsTo(Artesano::class, 'artesano_id');
+    }
+
+    // Relación: Un producto se vende en muchas ventas (NUEVO - Conforme al diagrama)
+    public function ventas()
+    {
+        return $this->hasMany(Venta::class, 'producto_id');
     }
 }

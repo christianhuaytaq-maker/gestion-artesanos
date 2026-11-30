@@ -6,11 +6,11 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens; // 👈 1. Importamos HasApiTokens
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory, Notifiable, HasApiTokens; // 👈 2. Lo añadimos aquí
+    use HasFactory, Notifiable, HasApiTokens;
 
     protected $table = 'usuarios';
 
@@ -42,5 +42,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function sendPasswordResetNotification($token)
     {
         $this->notify(new \App\Notifications\ResetPasswordNotification($token));
+    }
+
+    // Relación: Un usuario registra muchas ventas
+    public function ventas()
+    {
+        return $this->hasMany(Venta::class, 'user_id');
     }
 }

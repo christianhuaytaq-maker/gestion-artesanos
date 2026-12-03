@@ -26,4 +26,14 @@ class Artesano extends Model
     {
         return $this->hasMany(Producto::class, 'artesano_id');
     }
+
+    // ESTO ES LO NUEVO: Borrar productos en cascada al eliminar el artesano
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::deleting(function ($artesano) {
+            $artesano->productos()->delete();
+        });
+    }
 }

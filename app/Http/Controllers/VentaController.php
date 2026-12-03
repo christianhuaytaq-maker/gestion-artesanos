@@ -14,10 +14,7 @@ class VentaController extends Controller
     // Para el Administrador: Ver historial y ventas del día
     public function index()
     {
-        // Obtener todas las ventas (para la tabla)
         $ventas = Venta::with(['producto', 'user'])->orderBy('created_at', 'desc')->get();
-
-        // Calcular ventas de hoy (lo que pediste para tu panel)
         $ventasHoy = Venta::whereDate('created_at', today())->get();
         $totalVendidoHoy = $ventasHoy->sum('total');
         $cantidadVentasHoy = $ventasHoy->count();
@@ -25,10 +22,9 @@ class VentaController extends Controller
         return view('ventas.index', compact('ventas', 'totalVendidoHoy', 'cantidadVentasHoy'));
     }
 
-    // Para el Cliente: Guardar la compra (El carrito completo)
+    // Para el Cliente: Guardar la compra
     public function store(Request $request)
     {
-        // 1. Validar los datos
         $request->validate([
             'dni_cliente' => 'required|digits:8',
             'productos' => 'required|array',
@@ -45,7 +41,6 @@ class VentaController extends Controller
             $totalCompra = 0;
             $nombresProductos = [];
 
-            // 2. Recorrer el carrito y guardar cada producto
             foreach ($request->productos as $item) {
                 $producto = Producto::findOrFail($item['id']);
                 $cantidad = $item['cantidad'];
@@ -54,7 +49,6 @@ class VentaController extends Controller
                     throw new \Exception("No hay suficiente stock para el producto: {$producto->nombre}.");
                 }
 
-                // Guardar la venta en la tabla
                 Venta::create([
                     'producto_id' => $producto->id,
                     'user_id' => Auth::id(),
@@ -63,7 +57,6 @@ class VentaController extends Controller
                     'total' => $producto->precio * $cantidad,
                 ]);
 
-                // Restar Stock
                 $producto->stock -= $cantidad;
                 $producto->save();
 
@@ -73,8 +66,8 @@ class VentaController extends Controller
 
             DB::commit();
 
-            // 3. Disparar el WebSocket (La voz en vivo)
-            $nombreCliente = Auth::user()->name ?? 'Cliente';
+            // 3. Disparar el WebSocket (Corregido: usar 'nombre' en lugar de 'name')
+            $nombreCliente = Auth::user()->nombre ?? 'Cliente';
             $listaProductos = implode(', ', $nombresProductos);
 
             event(new CompraRealizada(

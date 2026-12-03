@@ -6,6 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Artesanos Perú | Tienda Oficial de Arte Hecho a Mano</title>
 
+    <!-- SOLUCIÓN AL FAVICON: Evita el bloqueo de 21s -->
+    <link rel="icon" href="data:,">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
@@ -91,14 +94,12 @@
             box-shadow: 0 0 8px #10B981;
         }
 
-        /* NAVBAR PROFESIONAL STICKY */
+        /* NAVBAR STICKY (Optimizado: sin backdrop-filter para velocidad) */
         .navbar-wrapper {
             position: sticky;
             top: 0;
             z-index: 1000;
-            background: rgba(255, 255, 255, 0.90);
-            backdrop-filter: blur(18px) saturate(160%);
-            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            background: rgba(255, 255, 255, 0.98); /* Fondo sólido en lugar de blur */
             border-bottom: 1px solid rgba(226, 232, 240, 0.95);
             box-shadow: 0 8px 25px -10px rgba(15, 23, 42, 0.08);
         }
@@ -430,7 +431,6 @@
             align-items: center;
             gap: 6px;
             background: rgba(255, 255, 255, 0.14);
-            backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.25);
             color: #FDE68A;
             font-size: 0.75rem;
@@ -495,7 +495,6 @@
         }
         .featured-showcase-card {
             background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.28);
             border-radius: 24px;
             padding: 1rem;
@@ -537,7 +536,6 @@
             border-radius: 50%;
             border: 1px solid rgba(255, 255, 255, 0.35);
             background: rgba(15, 23, 42, 0.55);
-            backdrop-filter: blur(8px);
             color: white;
             font-size: 1.2rem;
             cursor: pointer;
@@ -738,7 +736,6 @@
             top: 14px;
             left: 14px;
             background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(8px);
             padding: 0.38rem 0.8rem;
             border-radius: 999px;
             font-size: 0.68rem;
@@ -1004,7 +1001,6 @@
             position: fixed;
             inset: 0;
             background: rgba(15, 23, 42, 0.55);
-            backdrop-filter: blur(6px);
             z-index: 2500;
             display: none;
             align-items: center;
@@ -1056,7 +1052,6 @@
             position: fixed;
             inset: 0;
             background: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(4px);
             z-index: 2200;
             display: none;
             justify-content: flex-end;

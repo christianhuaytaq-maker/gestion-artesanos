@@ -15,8 +15,10 @@ class EsAdmin
             return redirect()->route('login');
         }
 
-        // Si está logueado pero NO es admin, lo mandamos al catálogo con un error
-        if (!auth()->user()->esAdmin()) {
+        /** @var \App\Models\User $user */
+        $user = auth()->user();
+
+        if (!$user->esAdmin()) {
             return redirect()->route('catalogo')->with('error', 'No tienes permiso para acceder a esta sección.');
         }
 

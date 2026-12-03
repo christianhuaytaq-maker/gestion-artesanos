@@ -10,6 +10,9 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\VerificationCodeController;
 use App\Http\Controllers\LanguageController;
 use App\Events\ArtesanoActualizado;
+use App\Models\Artesano;
+use App\Models\Producto;
+use App\Models\Usuario;
 
 // 1. Ruta de bienvenida (pública)
 Route::get('/', function () {
@@ -74,9 +77,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('ventas', VentaController::class)->only(['index']);
         Route::post('/usuarios/enviar-recuperacion/{id}', [UsuarioController::class, 'enviarRecuperacion'])->name('usuarios.enviarRecuperacion');
 
-        // PANTALLA DEL SOCKET
+        // PANTALLA DEL SOCKET (Ahora con las 4 variables)
         Route::get('/pantalla-socket', function () {
-            return view('socket.pantalla');
+            return view('socket.pantalla', [
+                'totalArtesanos' => Artesano::count(),
+                'totalProductos' => Producto::count(),
+                'totalUsuarios' => Usuario::count(),
+                'ultimosArtesanos' => Artesano::latest()->take(5)->get(), // Trae los últimos 5
+            ]);
         })->name('socket.pantalla');
     });
 });

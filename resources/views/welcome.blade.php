@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Bienvenido | Gestión y Comercialización de Productos Artesanales - Coracora</title>
 
+    <!-- SOLUCIÓN AL FAVICON: Evita el bloqueo de 20s -->
+    <link rel="icon" href="data:,">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
@@ -42,22 +45,13 @@
             position: relative;
         }
 
-        /* CAPA DE LUCES ARTIFICIALES Y BURBUJAS FLOTANTES */
-        .bubbles-layer {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 0;
-        }
-
+        /* ORBES AMBIENTALES (Optimizados: sin filter blur) */
         .ambient-orb {
             position: fixed;
             border-radius: 50%;
             pointer-events: none;
-            filter: blur(55px);
             z-index: 0;
-            opacity: 0.58;
+            opacity: 0.55;
         }
 
         .orb-1 {
@@ -65,7 +59,7 @@
             height: 340px;
             top: -90px;
             left: -80px;
-            background: rgba(220, 38, 38, 0.24);
+            background: radial-gradient(circle, rgba(220, 38, 38, 0.3) 0%, transparent 70%);
             animation: driftOrbA 12s ease-in-out infinite alternate;
         }
 
@@ -74,7 +68,7 @@
             height: 380px;
             bottom: -100px;
             right: -85px;
-            background: rgba(8, 145, 178, 0.24);
+            background: radial-gradient(circle, rgba(8, 145, 178, 0.3) 0%, transparent 70%);
             animation: driftOrbB 14s ease-in-out infinite alternate;
         }
 
@@ -83,7 +77,7 @@
             height: 260px;
             top: 45%;
             left: 52%;
-            background: rgba(251, 191, 36, 0.2);
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.25) 0%, transparent 70%);
             animation: driftOrbC 11s ease-in-out infinite alternate;
         }
 
@@ -91,28 +85,31 @@
             0% { transform: translate(0, 0) scale(1); }
             100% { transform: translate(50px, 38px) scale(1.14); }
         }
-
         @keyframes driftOrbB {
             0% { transform: translate(0, 0) scale(1); }
             100% { transform: translate(-48px, -34px) scale(1.12); }
         }
-
         @keyframes driftOrbC {
             0% { transform: translate(-50%, -50%) scale(0.95); }
             100% { transform: translate(-42%, -58%) scale(1.15); }
         }
 
-        /* BURBUJAS LUMINOSAS */
+        /* BURBUJAS (Reducidas a 5 y sombras simplificadas) */
+        .bubbles-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
         .bubble {
             position: absolute;
             bottom: -120px;
             border-radius: 50%;
             opacity: 0;
             animation: riseBubble linear infinite;
-            box-shadow:
-                inset 0 0 14px rgba(255, 255, 255, 0.85),
-                inset 4px 6px 12px rgba(255, 255, 255, 0.65),
-                0 8px 22px rgba(30, 27, 75, 0.08);
+            box-shadow: 0 4px 12px rgba(30, 27, 75, 0.1);
         }
 
         .bubble::after {
@@ -131,56 +128,37 @@
             background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.72), rgba(251, 191, 36, 0.22) 60%, rgba(217, 119, 6, 0.08) 100%);
             border: 1px solid rgba(251, 191, 36, 0.45);
         }
-
         .bubble--cyan {
             background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.72), rgba(6, 182, 212, 0.22) 60%, rgba(8, 145, 178, 0.08) 100%);
             border: 1px solid rgba(6, 182, 212, 0.42);
         }
-
         .bubble--crimson {
             background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.72), rgba(220, 38, 38, 0.2) 60%, rgba(153, 27, 27, 0.08) 100%);
             border: 1px solid rgba(220, 38, 38, 0.38);
         }
 
+        /* Solo 5 burbujas en pantalla */
         .b1  { width: 28px; height: 28px; left: 7%;  animation-duration: 13s; animation-delay: 0s;    --sway: 24px;  --peak: 0.72; }
-        .b2  { width: 52px; height: 52px; left: 16%; animation-duration: 18s; animation-delay: -5s;   --sway: -34px; --peak: 0.62; }
-        .b3  { width: 20px; height: 20px; left: 26%; animation-duration: 11s; animation-delay: -2s;   --sway: 18px;  --peak: 0.78; }
-        .b4  { width: 68px; height: 68px; left: 37%; animation-duration: 21s; animation-delay: -9s;   --sway: 40px;  --peak: 0.52; }
-        .b5  { width: 24px; height: 24px; left: 48%; animation-duration: 12s; animation-delay: -7s;   --sway: -22px; --peak: 0.75; }
-        .b6  { width: 46px; height: 46px; left: 59%; animation-duration: 16s; animation-delay: -3s;   --sway: 30px;  --peak: 0.65; }
-        .b7  { width: 18px; height: 18px; left: 69%; animation-duration: 10s; animation-delay: -6s;   --sway: -18px; --peak: 0.8;  }
-        .b8  { width: 60px; height: 60px; left: 79%; animation-duration: 19s; animation-delay: -11s;  --sway: -36px; --peak: 0.56; }
-        .b9  { width: 32px; height: 32px; left: 88%; animation-duration: 14s; animation-delay: -4s;   --sway: 26px;  --peak: 0.7;  }
-        .b10 { width: 42px; height: 42px; left: 94%; animation-duration: 17s; animation-delay: -8s;   --sway: -28px; --peak: 0.6;  }
+        .b2  { width: 52px; height: 52px; left: 26%; animation-duration: 18s; animation-delay: -5s;   --sway: -34px; --peak: 0.62; }
+        .b3  { width: 68px; height: 68px; left: 48%; animation-duration: 21s; animation-delay: -9s;   --sway: 40px;  --peak: 0.52; }
+        .b4  { width: 46px; height: 46px; left: 69%; animation-duration: 16s; animation-delay: -3s;   --sway: 30px;  --peak: 0.65; }
+        .b5  { width: 60px; height: 60px; left: 88%; animation-duration: 19s; animation-delay: -11s;  --sway: -36px; --peak: 0.56; }
 
         @keyframes riseBubble {
-            0% {
-                transform: translateY(0) translateX(0) scale(0.85);
-                opacity: 0;
-            }
-            12% {
-                opacity: var(--peak, 0.65);
-            }
-            50% {
-                transform: translateY(-52vh) translateX(var(--sway, 25px)) scale(1.04);
-            }
-            88% {
-                opacity: var(--peak, 0.65);
-            }
-            100% {
-                transform: translateY(-112vh) translateX(calc(var(--sway, 25px) * -0.5)) scale(0.95);
-                opacity: 0;
-            }
+            0% { transform: translateY(0) translateX(0) scale(0.85); opacity: 0; }
+            12% { opacity: var(--peak, 0.65); }
+            50% { transform: translateY(-52vh) translateX(var(--sway, 25px)) scale(1.04); }
+            88% { opacity: var(--peak, 0.65); }
+            100% { transform: translateY(-112vh) translateX(calc(var(--sway, 25px) * -0.5)) scale(0.95); opacity: 0; }
         }
 
-        /* TARJETA PRINCIPAL FLOTANTE */
+        /* TARJETA PRINCIPAL (Sin backdrop-filter) */
         .auth-shell {
             position: relative;
             z-index: 1;
             width: 100%;
             max-width: 1040px;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(18px);
+            background: rgba(255, 255, 255, 0.98); /* Fondo casi sólido */
             border: 1px solid rgba(255, 255, 255, 0.92);
             border-radius: 30px;
             overflow: hidden;
@@ -201,14 +179,8 @@
         }
 
         @keyframes cardEntrance {
-            0% {
-                opacity: 0;
-                transform: translateY(24px) scale(0.98);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            0% { opacity: 0; transform: translateY(24px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         @keyframes shellFloat {
@@ -216,7 +188,7 @@
             50% { transform: translateY(-6px); }
         }
 
-        /* PANEL IZQUIERDO: IDENTIDAD VISUAL CON LUCES ARTIFICIALES */
+        /* PANEL IZQUIERDO */
         .brand-panel {
             background:
                 radial-gradient(circle at 20% 15%, rgba(251, 191, 36, 0.28), transparent 45%),
@@ -233,7 +205,6 @@
             overflow: hidden;
         }
 
-        /* HACES DE LUZ ARTIFICIAL DETRÁS DEL LOGO */
         .brand-panel::before {
             content: "";
             position: absolute;
@@ -250,10 +221,7 @@
             z-index: 0;
         }
 
-        .brand-panel > * {
-            position: relative;
-            z-index: 1;
-        }
+        .brand-panel > * { position: relative; z-index: 1; }
 
         @keyframes spotlightPulse {
             0%, 100% { transform: translate(-50%, -54%) scale(0.94); opacity: 0.78; }
@@ -297,6 +265,7 @@
             overflow: visible;
         }
 
+        /* Animación del logo optimizada: solo transform */
         .logo-frame img {
             width: 100%;
             height: 220px;
@@ -304,23 +273,17 @@
             display: block;
             border-radius: 16px;
             animation: logoFloat 4.2s ease-in-out infinite;
-            transition: transform 0.35s ease, filter 0.35s ease;
+            transition: transform 0.35s ease;
+            filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.45)); /* Sombra estática */
         }
 
         .logo-frame img:hover {
             transform: scale(1.06);
-            filter: drop-shadow(0 20px 32px rgba(251, 191, 36, 0.45));
         }
 
         @keyframes logoFloat {
-            0%, 100% {
-                transform: translateY(0px);
-                filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.45));
-            }
-            50% {
-                transform: translateY(-9px);
-                filter: drop-shadow(0 22px 32px rgba(251, 191, 36, 0.25));
-            }
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-9px); }
         }
 
         .logo-fallback-card {
@@ -389,7 +352,7 @@
             max-width: 360px;
         }
 
-        /* PANEL DERECHO: ACCESO */
+        /* PANEL DERECHO */
         .form-panel {
             padding: 2.75rem 2.5rem;
             display: flex;
@@ -560,23 +523,18 @@
 </head>
 <body>
 
-    <!-- LUCES ARTIFICIALES DE FONDO -->
+    <!-- ORBES AMBIENTALES -->
     <div class="ambient-orb orb-1" aria-hidden="true"></div>
     <div class="ambient-orb orb-2" aria-hidden="true"></div>
     <div class="ambient-orb orb-3" aria-hidden="true"></div>
 
-    <!-- BURBUJAS FLOTANTES -->
+    <!-- BURBUJAS FLOTANTES (Solo 5) -->
     <div class="bubbles-layer" aria-hidden="true">
         <span class="bubble bubble--gold b1"></span>
         <span class="bubble bubble--cyan b2"></span>
         <span class="bubble bubble--crimson b3"></span>
         <span class="bubble bubble--gold b4"></span>
         <span class="bubble bubble--cyan b5"></span>
-        <span class="bubble bubble--crimson b6"></span>
-        <span class="bubble bubble--gold b7"></span>
-        <span class="bubble bubble--cyan b8"></span>
-        <span class="bubble bubble--gold b9"></span>
-        <span class="bubble bubble--crimson b10"></span>
     </div>
 
     <div class="auth-shell">

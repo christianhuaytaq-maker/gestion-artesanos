@@ -41,9 +41,7 @@
             gap: 1.5rem;
         }
 
-        /* =========================================
-           SIDEBAR CRISTAL NOCHE CON BRILLOS VIVOS
-           ========================================= */
+        /* SIDEBAR */
         .sidebar {
             width: 280px;
             background: linear-gradient(175deg, #0B1124 0%, #141E3E 55%, #1E1B4B 100%);
@@ -144,9 +142,7 @@
         /* MAIN CONTENT */
         .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
 
-        /* =========================================
-           TOPBAR VIBRANTE Y LLAMATIVA TIPO PREMIO
-           ========================================= */
+        /* TOPBAR */
         .topbar {
             min-height: 76px;
             background: linear-gradient(120deg, rgba(255, 255, 255, 0.94) 0%, rgba(224, 231, 255, 0.90) 50%, rgba(254, 243, 199, 0.88) 100%);
@@ -285,6 +281,12 @@
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #C7D2FE; border-radius: 10px; }
+
+        /* ESTILOS TOAST */
+        @keyframes slideInToast {
+            0% { transform: translateX(120%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
     </style>
 </head>
 <body>
@@ -341,6 +343,13 @@
             <header class="topbar">
                 <h2>{{ $header ?? __('panel.title') }}</h2>
                 <div class="topbar-actions">
+                    
+                    <!-- CHIP DE ESTADO WEBSOCKET -->
+                    <div id="ws-status-chip" style="display: flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.85); padding: 0.4rem 0.8rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); font-size: 0.75rem; font-weight: 700; color: #E2E8F0;">
+                        <span id="ws-status-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #F59E0B;"></span>
+                        <span id="ws-status-text">Conectando...</span>
+                    </div>
+
                     <div class="lang-selector-topbar">
                         <a href="{{ route('lang.switch', 'es') }}" class="{{ app()->getLocale() == 'es' ? 'active' : '' }}">ES</a>
                         <a href="{{ route('lang.switch', 'en') }}" class="{{ app()->getLocale() == 'en' ? 'active' : '' }}">EN</a>
@@ -358,5 +367,127 @@
             </main>
         </div>
     </div>
+
+    <!-- =========================================
+         WEBSOCKET GLOBAL - FUNCIONA EN TODAS LAS VISTAS
+         ========================================= -->
+    <script>
+        // Función global para mostrar el Toast persistente
+        function mostrarToastVenta(mensaje) {
+            const toastExistente = document.getElementById('toast-venta-persistente');
+            if (toastExistente) toastExistente.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'toast-venta-persistente';
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 24px;
+                right: 24px;
+                background: linear-gradient(135deg, #10B981, #059669);
+                color: white;
+                padding: 1.5rem;
+                border-radius: 20px;
+                font-weight: 600;
+                box-shadow: 0 25px 50px rgba(16, 185, 129, 0.5);
+                z-index: 99999;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                max-width: 400px;
+                font-size: 0.95rem;
+                animation: slideInToast 0.5s ease-out;
+                border: 2px solid #A7F3D0;
+            `;
+            
+            toast.innerHTML = `
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                    <span style="font-size:2rem;">🎉</span> 
+                    <div style="line-height: 1.4;">${mensaje}</div>
+                </div>
+                <button onclick="document.getElementById('toast-venta-persistente').remove(); if('speechSynthesis' in window) window.speechSynthesis.cancel();" 
+                        style="align-self: flex-end; background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.5); color: white; padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 800; cursor: pointer; transition: all 0.2s; margin-top: 5px;"
+                        onmouseover="this.style.background='rgba(255,255,255,0.45)'"
+                        onmouseout="this.style.background='rgba(255,255,255,0.25)'">
+                    ✅ Entendido / Detener Voz
+                </button>
+            `;
+            document.body.appendChild(toast);
+        }
+
+        // Función global para hablar en voz alta (repite 2 veces)
+        function hablarAlertaVenta(mensaje) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                
+                let repeticiones = 2;
+                let contador = 0;
+
+                function reproducir() {
+                    if (contador < repeticiones && document.getElementById('toast-venta-persistente')) {
+                        const utterance = new SpeechSynthesisUtterance(mensaje);
+                        utterance.lang = 'es-PE';
+                        utterance.rate = 1;
+                        utterance.onend = () => {
+                            contador++;
+                            if (contador < repeticiones) {
+                                setTimeout(reproducir, 1000);
+                            }
+                        };
+                        window.speechSynthesis.speak(utterance);
+                    }
+                }
+                reproducir();
+            }
+        }
+
+        // Función que maneja la compra (para no repetir código)
+        function manejarCompra(e) {
+            console.log('💰 ¡Nueva venta recibida!', e);
+            const mensaje = `¡Felicidades administrador! Se ha registrado una venta de ${e.cliente}. Productos: ${e.productos}. Total: S/ ${e.total}. ¡Sigue así, vas por buen camino!`;
+            mostrarToastVenta(mensaje);
+            hablarAlertaVenta(mensaje);
+        }
+
+        // Escuchar los eventos del WebSocket en TODAS las vistas
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.Echo) {
+                // Actualizar el chip de estado
+                const connector = window.Echo.connector;
+                if (connector && connector.pusher && connector.pusher.connection) {
+                    connector.pusher.connection.bind('connected', () => {
+                        document.getElementById('ws-status-dot').style.background = '#10B981';
+                        document.getElementById('ws-status-dot').style.boxShadow = '0 0 8px #10B981';
+                        document.getElementById('ws-status-text').innerText = 'WebSocket: En Vivo';
+                    });
+                    
+                    connector.pusher.connection.bind('disconnected', () => {
+                        document.getElementById('ws-status-dot').style.background = '#EF4444';
+                        document.getElementById('ws-status-dot').style.boxShadow = '0 0 8px #EF4444';
+                        document.getElementById('ws-status-text').innerText = 'Desconectado';
+                    });
+                }
+
+                // A. Escuchar cuando se crea un artesano
+                window.Echo.channel('panel')
+                    .listen('ArtesanoCreado', (e) => {
+                        console.log('✅ Nuevo artesano:', e);
+                        const contador = document.getElementById('total-artesanos');
+                        if (contador && e.nuevoTotal) contador.innerText = e.nuevoTotal;
+                    });
+
+                // B. Escuchar cuando se realiza una COMPRA (Todas las variantes)
+                window.Echo.channel('panel')
+                    .listen('CompraRealizada', manejarCompra)
+                    .listen('.CompraRealizada', manejarCompra)
+                    .listen('App\\Events\\CompraRealizada', manejarCompra);
+
+                console.log('✅ WebSockets escuchando en el Layout Principal');
+            } else {
+                console.warn('⚠️ Echo no está definido.');
+                const wsText = document.getElementById('ws-status-text');
+                if (wsText) wsText.innerText = 'Sin Echo';
+            }
+        });
+    </script>
 </body>
 </html>
